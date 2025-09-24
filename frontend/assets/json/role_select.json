@@ -1,0 +1,172 @@
+{
+  "type": "scaffold",
+  "backgroundColor": "#FFFFFF",
+  "body": {
+    "type": "safeArea",
+    "child": {
+      "type": "container",
+      "padding": {
+        "left": 24,
+        "right": 24,
+        "top": 60,
+        "bottom": 40
+      },
+      "child": {
+        "type": "column",
+        "mainAxisAlignment": "center",
+        "crossAxisAlignment": "center",
+        "children": [
+          {
+            "type": "text",
+            "data": "Select your service role",
+            "style": {
+              "fontSize": 24,
+              "fontWeight": "w700",
+              "color": "#000000"
+            },
+            "textAlign": "center"
+          },
+          {
+            "type": "sizedBox",
+            "height": 8
+          },
+          {
+            "type": "text",
+            "data": "Choose the role that best describes your position in the organization",
+            "style": {
+              "fontSize": 16,
+              "color": "#666666"
+            },
+            "textAlign": "center"
+          },
+          {
+            "type": "sizedBox",
+            "height": 40
+          },
+          {
+            "type": "column",
+            "children": [
+              {
+                "type": "container",
+                "width": 9999,
+                "height": 52,
+                "margin": {
+                  "bottom": 16
+                },
+                "child": {
+                  "type": "elevatedButton",
+                  "child": {
+                    "type": "text",
+                    "data": "Field Executive",
+                    "style": {
+                      "fontSize": 16,
+                      "fontWeight": "w500",
+                      "color": "#FFFFFF"
+                    }
+                  },
+                  "style": {
+                    "backgroundColor": "#218221",
+                    "shape": {
+                      "type": "roundedRectangleBorder",
+                      "borderRadius": {
+                        "topLeft": 12,
+                        "topRight": 12,
+                        "bottomLeft": 12,
+                        "bottomRight": 12
+                      }
+                    }
+                  },
+                  "onPressed": {
+                    "type": "custom_navigate",
+                    "route": "/field_login",
+                    "arguments": {
+                      "role": "Field Executive",
+                      "role_id": 1
+                    }
+                  }
+                }
+              },
+              {
+                "type": "container",
+                "width": 9999,
+                "height": 52,
+                "margin": {
+                  "bottom": 16
+                },
+                "child": {
+                  "type": "elevatedButton",
+                  "child": {
+                    "type": "text",
+                    "data": "Delivery Man",
+                    "style": {
+                      "fontSize": 16,
+                      "fontWeight": "w500",
+                      "color": "#FFFFFF"
+                    }
+                  },
+                  "style": {
+                    "backgroundColor": "#218221",
+                    "shape": {
+                      "type": "roundedRectangleBorder",
+                      "borderRadius": {
+                        "topLeft": 12,
+                        "topRight": 12,
+                        "bottomLeft": 12,
+                        "bottomRight": 12
+                      }
+                    }
+                  },
+                  "onPressed": {
+                    "type": "custom_navigate",
+                    "route": "/delivery_login",
+                    "arguments": {
+                      "role": "Delivery Man",
+                      "role_id": 2
+                    }
+                  }
+                }
+              },
+              {
+                "type": "container",
+                "width": 9999,
+                "height": 52,
+                "child": {
+                  "type": "elevatedButton",
+                  "child": {
+                    "type": "text",
+                    "data": "Sales Person",
+                    "style": {
+                      "fontSize": 16,
+                      "fontWeight": "w500",
+                      "color": "#FFFFFF"
+                    }
+                  },
+                  "style": {
+                    "backgroundColor": "#218221",
+                    "shape": {
+                      "type": "roundedRectangleBorder",
+                      "borderRadius": {
+                        "topLeft": 12,
+                        "topRight": 12,
+                        "bottomLeft": 12,
+                        "bottomRight": 12
+                      }
+                    }
+                  },
+                  "onPressed": {
+                    "type": "custom_navigate",
+                    "route": "/sales_login",
+                    "arguments": {
+                      "role": "Sales Person",
+                      "role_id": 3
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

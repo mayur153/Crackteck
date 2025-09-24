@@ -1,0 +1,439 @@
+{
+  "type": "scaffold",
+  "backgroundColor": "#FFFFFF",
+  "appBar": {
+    "type": "appBar",
+    "title": {
+      "type": "text",
+      "data": "Sign Up",
+      "style": {
+        "color": "#000000",
+        "fontSize": 18,
+        "fontWeight": "w600"
+      }
+    },
+    "backgroundColor": "#FFFFFF",
+    "elevation": 0,
+    "centerTitle": true,
+    "leading": {
+      "type": "iconButton",
+      "icon": "arrow_back",
+      "onPressed": {
+        "type": "custom_navigate",
+        "route": "/field_login"
+      }
+    }
+  },
+  "body": {
+    "type": "safeArea",
+    "child": {
+      "type": "column",
+      "children": [
+        {
+          "type": "container",
+          "padding": {
+            "left": 24,
+            "right": 24,
+            "top": 20,
+            "bottom": 0
+          },
+          "child": {
+            "type": "column",
+            "crossAxisAlignment": "start",
+            "children": [
+              {
+                "type": "text",
+                "data": "Hi, Welcome,",
+                "style": {
+                  "fontSize": 24,
+                  "fontWeight": "w700",
+                  "color": "#1A1A1A",
+                  "height": 1.2
+                }
+              },
+              {
+                "type": "text",
+                "data": "Field Executive",
+                "style": {
+                  "fontSize": 24,
+                  "fontWeight": "w700",
+                  "color": "#4CAF50",
+                  "height": 1.2
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 8
+              },
+              {
+                "type": "text",
+                "data": "Please fill in your details to create your account",
+                "style": {
+                  "fontSize": 16,
+                  "color": "#666666",
+                  "fontWeight": "w400"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "expanded",
+          "child": {
+            "type": "sdui_form",
+            "formId": "field_executive_signup",
+            "padding": {
+              "left": 24,
+              "right": 24,
+              "top": 32,
+              "bottom": 24
+            },
+            "fields": [
+              {
+                "type": "sdui_dropdown",
+                "name": "service_type",
+                "label": "Service Type",
+                "hintText": "Select your service type",
+                "required": true,
+                "options": [
+                  {
+                    "value": "CCTV Service",
+                    "label": "CCTV Service",
+                    "icon": "security"
+                  },
+                  {
+                    "value": "Laptop Expert",
+                    "label": "Laptop Expert",
+                    "icon": "laptop"
+                  },
+                  {
+                    "value": "PC Expert",
+                    "label": "PC Expert",
+                    "icon": "computer"
+                  }
+                ],
+                "validation": {
+                  "required": true,
+                  "requiredMessage": "Please select a service type"
+                },
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12,
+                  "labelColor": "#1A1A1A"
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 20
+              },
+              {
+                "type": "sdui_form_field",
+                "fieldType": "multiline",
+                "name": "additional_skills",
+                "label": "Additional Skills",
+                "hintText": "Describe any additional skills or expertise",
+                "required": false,
+                "maxLines": 3,
+                "maxLength": 500,
+                "validation": {
+                  "maxLength": 500,
+                  "maxLengthMessage": "Maximum 500 characters allowed"
+                },
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12,
+                  "labelColor": "#1A1A1A"
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 20
+              },
+              {
+                "type": "sdui_form_field",
+                "fieldType": "text",
+                "name": "name",
+                "label": "Name",
+                "hintText": "Enter your full name",
+                "required": true,
+                "validation": {
+                  "required": true,
+                  "requiredMessage": "Please enter your full name",
+                  "minLength": 2,
+                  "minLengthMessage": "Name must be at least 2 characters"
+                },
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12,
+                  "labelColor": "#1A1A1A"
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 20
+              },
+              {
+                "type": "sdui_form_field",
+                "fieldType": "phone",
+                "name": "phone",
+                "label": "Phone Number",
+                "hintText": "Enter your phone number",
+                "required": true,
+                "validation": {
+                  "required": true,
+                  "requiredMessage": "Please enter your phone number",
+                  "phone": true,
+                  "phoneMessage": "Please enter a valid phone number"
+                },
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12,
+                  "labelColor": "#1A1A1A"
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 20
+              },
+              {
+                "type": "sdui_form_field",
+                "fieldType": "email",
+                "name": "email",
+                "label": "Email",
+                "hintText": "Enter your email address",
+                "required": true,
+                "validation": {
+                  "required": true,
+                  "requiredMessage": "Please enter your email address",
+                  "email": true,
+                  "emailMessage": "Please enter a valid email address"
+                },
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12,
+                  "labelColor": "#1A1A1A"
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 20
+              },
+              {
+                "type": "sdui_form_field",
+                "fieldType": "multiline",
+                "name": "address",
+                "label": "Address",
+                "hintText": "Enter your complete address",
+                "required": true,
+                "maxLines": 3,
+                "maxLength": 200,
+                "validation": {
+                  "required": true,
+                  "requiredMessage": "Please enter your address",
+                  "minLength": 10,
+                  "minLengthMessage": "Please enter a complete address",
+                  "maxLength": 200,
+                  "maxLengthMessage": "Maximum 200 characters allowed"
+                },
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12,
+                  "labelColor": "#1A1A1A"
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 20
+              },
+              {
+                "type": "sdui_form_field",
+                "fieldType": "aadhaar",
+                "name": "aadhaar_number",
+                "label": "Aadhaar Number",
+                "hintText": "XXXX XXXX XXXX",
+                "required": true,
+                "validation": {
+                  "required": true,
+                  "requiredMessage": "Please enter your Aadhaar number",
+                  "pattern": "^[0-9]{4}\\s[0-9]{4}\\s[0-9]{4}$",
+                  "patternMessage": "Please enter a valid 12-digit Aadhaar number"
+                },
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12,
+                  "labelColor": "#1A1A1A"
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 20
+              },
+              {
+                "type": "sdui_form_field",
+                "fieldType": "pan",
+                "name": "pan_number",
+                "label": "PAN Number",
+                "hintText": "ABCDE1234F",
+                "required": true,
+                "validation": {
+                  "required": true,
+                  "requiredMessage": "Please enter your PAN number",
+                  "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]{1}$",
+                  "patternMessage": "Please enter a valid PAN number (e.g., ABCDE1234F)"
+                },
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12,
+                  "labelColor": "#1A1A1A"
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 32
+              },
+              {
+                "type": "text",
+                "data": "Document Upload",
+                "style": {
+                  "fontSize": 18,
+                  "fontWeight": "w600",
+                  "color": "#1A1A1A"
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 16
+              },
+              {
+                "type": "sdui_file_upload",
+                "fieldName": "aadhaar_front",
+                "label": "Aadhaar Card (Front)",
+                "acceptedTypes": ["image/*"],
+                "maxSizeBytes": 5242880,
+                "required": true,
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12
+                }
+              },
+              {
+                "type": "sizedBox",
+                "height": 16
+              },
+              {
+                "type": "sdui_file_upload",
+                "fieldName": "pan_card",
+                "label": "PAN Card",
+                "acceptedTypes": ["image/*"],
+                "maxSizeBytes": 5242880,
+                "required": true,
+                "style": {
+                  "backgroundColor": "#F8F9FA",
+                  "borderColor": "#E9ECEF",
+                  "borderRadius": 12
+                }
+              }
+            ],
+            "submitButton": {
+              "type": "container",
+              "margin": {
+                "top": 32,
+                "bottom": 24
+              },
+              "child": {
+                "type": "elevatedButton",
+                "child": {
+                  "type": "text",
+                  "data": "Create Account",
+                  "style": {
+                    "fontSize": 16,
+                    "fontWeight": "w600",
+                    "color": "#FFFFFF"
+                  }
+                },
+                "style": {
+                  "backgroundColor": "#4CAF50",
+                  "minimumSize": {
+                    "width": 9999,
+                    "height": 56
+                  },
+                  "shape": {
+                    "type": "roundedRectangleBorder",
+                    "borderRadius": {
+                      "topLeft": 12,
+                      "topRight": 12,
+                      "bottomLeft": 12,
+                      "bottomRight": 12
+                    }
+                  },
+                  "elevation": 2
+                },
+                "onPressed": {
+                  "type": "form_submit",
+                  "formId": "field_executive_signup",
+                  "endpoint": "/signup",
+                  "method": "POST",
+                  "validateBeforeSubmit": true,
+                  "showLoadingIndicator": true,
+                  "successMessage": "Account created successfully! Please check your email for verification.",
+                  "successRoute": "/field_login",
+                  "validationRules": {
+                    "service_type": {
+                      "required": true,
+                      "requiredMessage": "Please select a service type"
+                    },
+                    "name": {
+                      "required": true,
+                      "requiredMessage": "Please enter your full name",
+                      "minLength": 2,
+                      "minLengthMessage": "Name must be at least 2 characters"
+                    },
+                    "phone": {
+                      "required": true,
+                      "requiredMessage": "Please enter your phone number",
+                      "phone": true,
+                      "phoneMessage": "Please enter a valid phone number"
+                    },
+                    "email": {
+                      "required": true,
+                      "requiredMessage": "Please enter your email address",
+                      "email": true,
+                      "emailMessage": "Please enter a valid email address"
+                    },
+                    "address": {
+                      "required": true,
+                      "requiredMessage": "Please enter your address",
+                      "minLength": 10,
+                      "minLengthMessage": "Please enter a complete address"
+                    },
+                    "aadhaar_number": {
+                      "required": true,
+                      "requiredMessage": "Please enter your Aadhaar number",
+                      "pattern": "^[0-9]{4}\\s[0-9]{4}\\s[0-9]{4}$",
+                      "patternMessage": "Please enter a valid 12-digit Aadhaar number"
+                    },
+                    "pan_number": {
+                      "required": true,
+                      "requiredMessage": "Please enter your PAN number",
+                      "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]{1}$",
+                      "patternMessage": "Please enter a valid PAN number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

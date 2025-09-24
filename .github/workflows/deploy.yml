@@ -1,0 +1,345 @@
+name: Deployment Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+        - staging
+        - production
+      version:
+        description: 'Version to deploy'
+        required: true
+        default: 'latest'
+        type: string
+      rollback:
+        description: 'Rollback deployment'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  # ===================================
+  # VALIDATE DEPLOYMENT
+  # ===================================
+  validate:
+    name: Validate Deployment
+    runs-on: ubuntu-latest
+    outputs:
+      deploy-frontend: ${{ steps.changes.outputs.frontend }}
+      deploy-backend: ${{ steps.changes.outputs.backend }}
+      deploy-infra: ${{ steps.changes.outputs.infra }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changes
+        uses: dorny/paths-filter@v2
+        id: changes
+        with:
+          filters: |
+            frontend:
+              - 'frontend/**'
+              - 'infra/docker/frontend/**'
+            backend:
+              - 'backend/**'
+              - 'infra/docker/backend/**'
+            infra:
+              - 'infra/**'
+              - 'docker-compose.yml'
+
+      - name: Validate environment
+        run: |
+          if [[ "${{ github.event.inputs.environment }}" == "production" && "${{ github.ref }}" != "refs/heads/main" ]]; then
+            echo "Production deployments only allowed from main branch"
+            exit 1
+          fi
+
+      - name: Check deployment readiness
+        run: |
+          echo "Environment: ${{ github.event.inputs.environment }}"
+          echo "Version: ${{ github.event.inputs.version }}"
+          echo "Rollback: ${{ github.event.inputs.rollback }}"
+          echo "Deploy Frontend: ${{ steps.changes.outputs.frontend }}"
+          echo "Deploy Backend: ${{ steps.changes.outputs.backend }}"
+          echo "Deploy Infrastructure: ${{ steps.changes.outputs.infra }}"
+
+  # ===================================
+  # BUILD IMAGES
+  # ===================================
+  build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    needs: validate
+    if: ${{ !github.event.inputs.rollback }}
+    strategy:
+      matrix:
+        component: [frontend, backend]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-${{ matrix.component }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=raw,value=${{ github.event.inputs.version }}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./${{ matrix.component }}
+          file: ./infra/docker/${{ matrix.component }}/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ===================================
+  # DEPLOY TO STAGING
+  # ===================================
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: [validate, build]
+    if: ${{ github.event.inputs.environment == 'staging' }}
+    environment:
+      name: staging
+      url: https://staging.cracktech.app
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.STAGING_SSH_KEY }}
+
+      - name: Deploy to staging server
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.STAGING_USER }}@${{ secrets.STAGING_HOST }} << 'EOF'
+            cd /opt/cracktech
+            
+            # Pull latest images
+            docker-compose pull
+            
+            # Update services
+            docker-compose up -d --remove-orphans
+            
+            # Run database migrations
+            docker-compose exec -T backend php artisan migrate --force
+            
+            # Clear caches
+            docker-compose exec -T backend php artisan config:cache
+            docker-compose exec -T backend php artisan route:cache
+            docker-compose exec -T backend php artisan view:cache
+            
+            # Restart queue workers
+            docker-compose exec -T backend php artisan queue:restart
+          EOF
+
+      - name: Run smoke tests
+        run: |
+          sleep 30
+          curl -f https://staging.cracktech.app/health || exit 1
+          curl -f https://staging-api.cracktech.app/api/health || exit 1
+
+      - name: Notify deployment
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          channel: '#deployments'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+          fields: repo,message,commit,author,action,eventName,ref,workflow
+        if: always()
+
+  # ===================================
+  # DEPLOY TO PRODUCTION
+  # ===================================
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: [validate, build]
+    if: ${{ github.event.inputs.environment == 'production' }}
+    environment:
+      name: production
+      url: https://cracktech.app
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.PRODUCTION_SSH_KEY }}
+
+      - name: Create backup
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.PRODUCTION_USER }}@${{ secrets.PRODUCTION_HOST }} << 'EOF'
+            cd /opt/cracktech
+            
+            # Backup database
+            docker-compose exec -T database mysqldump -u root -p$MYSQL_ROOT_PASSWORD cracktech > backup_$(date +%Y%m%d_%H%M%S).sql
+            
+            # Backup current deployment
+            tar -czf deployment_backup_$(date +%Y%m%d_%H%M%S).tar.gz docker-compose.yml .env
+          EOF
+
+      - name: Deploy to production server
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.PRODUCTION_USER }}@${{ secrets.PRODUCTION_HOST }} << 'EOF'
+            cd /opt/cracktech
+            
+            # Pull latest images
+            docker-compose pull
+            
+            # Rolling update with zero downtime
+            docker-compose up -d --scale backend=2 --no-recreate
+            sleep 30
+            docker-compose up -d --remove-orphans
+            
+            # Run database migrations
+            docker-compose exec -T backend php artisan migrate --force
+            
+            # Clear caches
+            docker-compose exec -T backend php artisan config:cache
+            docker-compose exec -T backend php artisan route:cache
+            docker-compose exec -T backend php artisan view:cache
+            
+            # Restart queue workers
+            docker-compose exec -T backend php artisan queue:restart
+          EOF
+
+      - name: Run health checks
+        run: |
+          sleep 60
+          
+          # Check frontend
+          for i in {1..5}; do
+            if curl -f https://cracktech.app/health; then
+              echo "Frontend health check passed"
+              break
+            fi
+            echo "Frontend health check failed, attempt $i/5"
+            sleep 10
+          done
+          
+          # Check backend
+          for i in {1..5}; do
+            if curl -f https://api.cracktech.app/api/health; then
+              echo "Backend health check passed"
+              break
+            fi
+            echo "Backend health check failed, attempt $i/5"
+            sleep 10
+          done
+
+      - name: Run integration tests
+        run: |
+          # Run critical path tests
+          curl -f https://api.cracktech.app/api/ui/sales-dashboard || exit 1
+          curl -f https://api.cracktech.app/api/ui/leads-screen || exit 1
+          curl -f https://api.cracktech.app/api/ui/follow-up-screen || exit 1
+          curl -f https://api.cracktech.app/api/ui/meeting-screen || exit 1
+          curl -f https://api.cracktech.app/api/ui/profile-screen || exit 1
+
+      - name: Notify deployment
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          channel: '#deployments'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+          fields: repo,message,commit,author,action,eventName,ref,workflow
+        if: always()
+
+  # ===================================
+  # ROLLBACK DEPLOYMENT
+  # ===================================
+  rollback:
+    name: Rollback Deployment
+    runs-on: ubuntu-latest
+    needs: validate
+    if: ${{ github.event.inputs.rollback }}
+    environment:
+      name: ${{ github.event.inputs.environment }}
+    steps:
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ github.event.inputs.environment == 'production' && secrets.PRODUCTION_SSH_KEY || secrets.STAGING_SSH_KEY }}
+
+      - name: Rollback deployment
+        run: |
+          HOST=${{ github.event.inputs.environment == 'production' && secrets.PRODUCTION_HOST || secrets.STAGING_HOST }}
+          USER=${{ github.event.inputs.environment == 'production' && secrets.PRODUCTION_USER || secrets.STAGING_USER }}
+          
+          ssh -o StrictHostKeyChecking=no $USER@$HOST << 'EOF'
+            cd /opt/cracktech
+            
+            # Find latest backup
+            BACKUP=$(ls -t deployment_backup_*.tar.gz | head -1)
+            
+            if [ -z "$BACKUP" ]; then
+              echo "No backup found for rollback"
+              exit 1
+            fi
+            
+            echo "Rolling back to: $BACKUP"
+            
+            # Stop services
+            docker-compose down
+            
+            # Restore backup
+            tar -xzf $BACKUP
+            
+            # Start services
+            docker-compose up -d
+            
+            # Wait for services to be ready
+            sleep 30
+          EOF
+
+      - name: Verify rollback
+        run: |
+          URL=${{ github.event.inputs.environment == 'production' && 'https://cracktech.app' || 'https://staging.cracktech.app' }}
+          API_URL=${{ github.event.inputs.environment == 'production' && 'https://api.cracktech.app' || 'https://staging-api.cracktech.app' }}
+          
+          curl -f $URL/health || exit 1
+          curl -f $API_URL/api/health || exit 1
+
+      - name: Notify rollback
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          channel: '#deployments'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+          fields: repo,message,commit,author,action,eventName,ref,workflow
+          text: "🔄 Rollback completed for ${{ github.event.inputs.environment }} environment"
+        if: always()

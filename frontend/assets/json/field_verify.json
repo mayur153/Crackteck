@@ -1,0 +1,59 @@
+{
+  "type": "scaffold",
+  "backgroundColor": "#FFFFFF",
+  "appBar": {
+    "type": "appBar",
+    "title": {
+      "type": "text",
+      "data": "Field Executive Verification",
+      "style": {
+        "color": "#FFFFFF",
+        "fontSize": 20,
+        "fontWeight": "w500"
+      }
+    },
+    "backgroundColor": "#218221"
+  },
+  "body": {
+    "type": "safeArea",
+    "child": {
+      "type": "container",
+      "padding": {
+        "left": 24,
+        "right": 24,
+        "top": 60,
+        "bottom": 40
+      },
+      "child": {
+        "type": "column",
+        "mainAxisAlignment": "center",
+        "crossAxisAlignment": "center",
+        "children": [
+          {
+            "type": "text",
+            "data": "Coming Soon",
+            "style": {
+              "fontSize": 24,
+              "fontWeight": "w700",
+              "color": "#000000"
+            },
+            "textAlign": "center"
+          },
+          {
+            "type": "sizedBox",
+            "height": 16
+          },
+          {
+            "type": "text",
+            "data": "Field Executive Verification Screen",
+            "style": {
+              "fontSize": 16,
+              "color": "#666666"
+            },
+            "textAlign": "center"
+          }
+        ]
+      }
+    }
+  }
+}

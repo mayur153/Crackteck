@@ -1,0 +1,193 @@
+{
+  "type": "scaffold",
+  "backgroundColor": "#FFFFFF",
+  "appBar": {
+    "type": "appBar",
+    "title": {
+      "type": "text",
+      "data": "Sales Person Login",
+      "style": {
+        "color": "#FFFFFF",
+        "fontSize": 20,
+        "fontWeight": "w500"
+      }
+    },
+    "backgroundColor": "#218221"
+  },
+  "body": {
+    "type": "safeArea",
+    "child": {
+      "type": "container",
+      "padding": {
+        "left": 24,
+        "right": 24,
+        "top": 60,
+        "bottom": 40
+      },
+      "child": {
+        "type": "column",
+        "mainAxisAlignment": "start",
+        "crossAxisAlignment": "center",
+        "children": [
+          {
+            "type": "text",
+            "data": "Welcome Back!",
+            "style": {
+              "fontSize": 24,
+              "fontWeight": "w700",
+              "color": "#000000"
+            },
+            "textAlign": "center"
+          },
+          {
+            "type": "sizedBox",
+            "height": 8
+          },
+          {
+            "type": "text",
+            "data": "Sales Person",
+            "style": {
+              "fontSize": 18,
+              "fontWeight": "w500",
+              "color": "#218221"
+            },
+            "textAlign": "center"
+          },
+          {
+            "type": "sizedBox",
+            "height": 40
+          },
+          {
+            "type": "column",
+            "crossAxisAlignment": "stretch",
+            "children": [
+              {
+                "type": "container",
+                "margin": {
+                  "bottom": 24
+                },
+                "child": {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "container",
+                      "width": 80,
+                      "height": 48,
+                      "margin": {
+                        "right": 12
+                      },
+                      "decoration": {
+                        "border": {
+                          "color": "#E0E0E0",
+                          "width": 1
+                        },
+                        "borderRadius": {
+                          "topLeft": 8,
+                          "topRight": 8,
+                          "bottomLeft": 8,
+                          "bottomRight": 8
+                        }
+                      },
+                      "child": {
+                        "type": "center",
+                        "child": {
+                          "type": "text",
+                          "data": "+91",
+                          "style": {
+                            "fontSize": 16,
+                            "color": "#000000"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "expanded",
+                      "child": {
+                        "type": "textField",
+                        "decoration": {
+                          "hintText": "Enter your phone number",
+                          "border": {
+                            "type": "outlineInputBorder",
+                            "borderRadius": {
+                              "topLeft": 8,
+                              "topRight": 8,
+                              "bottomLeft": 8,
+                              "bottomRight": 8
+                            },
+                            "borderSide": {
+                              "color": "#E0E0E0",
+                              "width": 1
+                            }
+                          }
+                        },
+                        "keyboardType": "phone"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "container",
+                "width": 9999,
+                "height": 52,
+                "margin": {
+                  "bottom": 24
+                },
+                "child": {
+                  "type": "elevatedButton",
+                  "child": {
+                    "type": "text",
+                    "data": "Login",
+                    "style": {
+                      "fontSize": 16,
+                      "fontWeight": "w500",
+                      "color": "#FFFFFF"
+                    }
+                  },
+                  "style": {
+                    "backgroundColor": "#218221",
+                    "shape": {
+                      "type": "roundedRectangleBorder",
+                      "borderRadius": {
+                        "topLeft": 12,
+                        "topRight": 12,
+                        "bottomLeft": 12,
+                        "bottomRight": 12
+                      }
+                    }
+                  },
+                  "onPressed": {
+                    "type": "navigate",
+                    "route": "/sales_verify"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "expanded",
+            "child": {
+              "type": "container"
+            }
+          },
+          {
+            "type": "textButton",
+            "child": {
+              "type": "text",
+              "data": "Sign Up",
+              "style": {
+                "fontSize": 16,
+                "color": "#218221",
+                "decoration": "underline"
+              }
+            },
+            "onPressed": {
+              "type": "navigate",
+              "route": "/sales_signup"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

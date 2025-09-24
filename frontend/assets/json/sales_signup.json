@@ -1,0 +1,52 @@
+{
+  "type": "scaffold",
+  "backgroundColor": "#FFFFFF",
+  "appBar": {
+    "type": "appBar",
+    "title": {
+      "type": "text",
+      "data": "Sales Person Signup",
+      "style": {
+        "color": "#FFFFFF",
+        "fontSize": 20,
+        "fontWeight": "w500"
+      }
+    },
+    "backgroundColor": "#218221"
+  },
+  "body": {
+    "type": "safeArea",
+    "child": {
+      "type": "center",
+      "child": {
+        "type": "column",
+        "mainAxisSize": "min",
+        "children": [
+          {
+            "type": "text",
+            "data": "Coming Soon",
+            "style": {
+              "fontSize": 24,
+              "fontWeight": "w700",
+              "color": "#000000"
+            },
+            "textAlign": "center"
+          },
+          {
+            "type": "sizedBox",
+            "height": 16
+          },
+          {
+            "type": "text",
+            "data": "Sales Person Signup Screen",
+            "style": {
+              "fontSize": 16,
+              "color": "#666666"
+            },
+            "textAlign": "center"
+          }
+        ]
+      }
+    }
+  }
+}

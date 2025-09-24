@@ -1,0 +1,26 @@
+# Flutter Dockerfile for Android/iOS builds
+FROM ghcr.io/cirruslabs/flutter:latest
+
+# Set working directory
+WORKDIR /app
+
+# Copy pubspec files
+COPY frontend/pubspec.yaml frontend/pubspec.lock ./
+
+# Get dependencies
+RUN flutter pub get
+
+# Copy the rest of the app
+COPY frontend/ .
+
+# Build for Android (APK)
+RUN flutter build apk --release
+
+# Build for iOS (requires macOS, this is a placeholder)
+# RUN flutter build ios --release
+
+# Expose port for development server
+EXPOSE 8080
+
+# Default command
+CMD ["flutter", "run", "--release"]
